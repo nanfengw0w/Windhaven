@@ -34,23 +34,35 @@ const MODEL_LOADER = new CharacterGLTFLoader();
 const ROLES = [
   {
     id: "guardian",
-    label: "静态摆件 / Static",
-    hint: "放在原地，适合人物或普通装饰。",
+    label: "静候四季",
+    summary: "静静伫立，感受雨雪",
+    hint: "留在你选的位置，陪山谷一起经历晴雨与四季。",
+    invitation: "切换「冬日飘雪」，观察造物慢慢覆雪。",
+    icon: '<path d="m3 19 6-10 4 6 3-4 5 8H3Z"/><circle cx="17" cy="5" r="2"/>',
   },
   {
     id: "lantern",
-    label: "夜间照明 / Lantern",
-    hint: "入夜后亮起暖光，亮度会轻微闪动。",
+    label: "入夜微光",
+    summary: "入夜亮起一圈暖光",
+    hint: "入夜后，造物周围会亮起轻轻闪动的暖光。",
+    invitation: "把时间调到夜晚，靠近看看暖光。",
+    icon: '<path d="M9 5V3h6v2M8 8h8l2 11H6L8 8Zm0 0L6 5h12l-2 3M9 21h6M12 11v5"/>',
   },
   {
     id: "wind",
-    label: "随风转向 / Wind Vane",
-    hint: "跟随摆放位置的风向转动。",
+    label: "听风而动",
+    summary: "跟着风向缓缓转身",
+    hint: "跟随所在位置的风向，缓缓转动整个造物。",
+    invitation: "选「风」工具，扫过它身旁的地面。",
+    icon: '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h5a2 2 0 1 1-2 2"/>',
   },
   {
     id: "shrine",
-    label: "引雷地标 / Lightning Target",
-    hint: "雷暴时更容易成为附近闪电的落点。",
+    label: "迎雷而立",
+    summary: "雷暴中吸引附近落雷",
+    hint: "雷暴时，更容易吸引附近的闪电落向这里。",
+    invitation: "切换「雷暴」，把造物放在雷云下方。",
+    icon: '<path d="m13 2-8 12h6l-1 8 9-13h-7l1-7Z"/>',
   },
 ];
 const STYLES = [
@@ -344,20 +356,51 @@ class AholoCreate {
     this.panes.models = paneModels;
     this.panes.saves = this._buildSaves();
 
-    this.options = el("div", "wg-aholo-options");
-    const roleField = el("label", "wg-aholo-field");
-    roleField.append(el("span", "", "摆放行为"));
-    this.roleSelect = el("select", "wg-aholo-select");
+    this.roleField = el("fieldset", "wg-aholo-roles");
+    this.roleField.append(el("legend", "", "与山谷的相处方式"));
+    const roleChoices = el("div", "wg-aholo-role-choices");
+    this.roleInputs = new Map();
     for (const role of ROLES) {
-      const option = el("option", "", role.label);
-      option.value = role.id;
-      this.roleSelect.append(option);
+      const choice = el("label", "wg-aholo-role");
+      const input = el("input", "wg-aholo-role-input");
+      input.type = "radio";
+      input.name = "aholo-landmark-role";
+      input.value = role.id;
+      input.setAttribute("aria-describedby", "aholo-role-help");
+      input.addEventListener("change", () => {
+        if (!input.checked) return;
+        this.views[this.tab].role = role.id;
+        this._updateRoleHint();
+      });
+      const heading = el("span", "wg-aholo-role-heading");
+      const icon = el("span", "wg-aholo-role-icon");
+      icon.setAttribute("aria-hidden", "true");
+      icon.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+        role.icon +
+        "</svg>";
+      heading.append(icon, el("b", "", role.label));
+      choice.append(
+        input,
+        heading,
+        el("span", "wg-aholo-role-summary", role.summary),
+      );
+      roleChoices.append(choice);
+      this.roleInputs.set(role.id, input);
     }
-    this.roleSelect.addEventListener("change", () => {
-      this.views[this.tab].role = this.roleSelect.value;
-      this._updateRoleHint();
-    });
-    roleField.append(this.roleSelect);
+    this.roleHint = el("div", "wg-aholo-role-detail");
+    this.roleHint.id = "aholo-role-help";
+    this.roleHint.setAttribute("aria-live", "polite");
+    this.roleDescription = el("p", "wg-aholo-role-description");
+    this.roleInvitation = el("p", "wg-aholo-role-invitation");
+    this.roleHint.append(this.roleDescription, this.roleInvitation);
+    this.roleField.append(
+      roleChoices,
+      this.roleHint,
+      el("p", "wg-aholo-weather-note", "每件造物都会随天气沾湿、挂霜、积雪。"),
+    );
+
+    this.options = el("div", "wg-aholo-options");
     const faceField = el("label", "wg-aholo-field");
     faceField.append(el("span", "", "精度 / Detail"));
     this.faceSelect = el("select", "wg-aholo-select");
@@ -370,8 +413,7 @@ class AholoCreate {
       this.views[this.tab].faceCount = Number(this.faceSelect.value);
     });
     faceField.append(this.faceSelect);
-    this.options.append(roleField, faceField);
-    this.roleHint = el("p", "wg-aholo-hint");
+    this.options.append(faceField);
 
     this.statusEl = el("div", "wg-aholo-status");
     this.statusEl.hidden = true;
@@ -398,6 +440,7 @@ class AholoCreate {
     this.resultImage = el("img", "wg-aholo-result-image");
     this.resultImage.alt = "Generated landmark";
     this.resultInfo = el("div", "wg-aholo-result-info");
+    this.resultRole = el("p", "wg-aholo-result-role");
     this.resultPlaceholder = el(
       "div",
       "wg-aholo-result-placeholder",
@@ -428,7 +471,12 @@ class AholoCreate {
       (this.tab === "photo" ? this.photoInput : this.promptInput).focus();
     });
     resultButtons.append(this.placeBtn, this.againBtn);
-    resultCopy.append(resultKicker, this.resultInfo, resultButtons);
+    resultCopy.append(
+      resultKicker,
+      this.resultRole,
+      this.resultInfo,
+      resultButtons,
+    );
     this.resultEl.append(this.resultImage, this.resultPlaceholder, resultCopy);
 
     this.footer = el("div", "wg-aholo-footer");
@@ -450,6 +498,8 @@ class AholoCreate {
     this.modelResult.append(this.statusEl, this.resultEl);
 
     this.editTools = el("div", "wg-aholo-edit-tools");
+    this.editRole = el("p", "wg-aholo-edit-role");
+    this.editRole.hidden = true;
     this.editHint = el("p", "wg-aholo-hint");
     this.editModes = el("div", "wg-aholo-edit-modes");
     this.editModes.hidden = true;
@@ -469,7 +519,7 @@ class AholoCreate {
       button.addEventListener("click", () => this._setTransformMode(mode));
       this.editModes.append(button);
     }
-    this.editTools.append(this.editHint);
+    this.editTools.append(this.editRole, this.editHint);
     this._renderEditTools();
 
     this.panel.append(
@@ -481,8 +531,8 @@ class AholoCreate {
       paneText,
       paneModels,
       this.panes.saves,
+      this.roleField,
       this.options,
-      this.roleHint,
       this.modelResult,
       this.footer,
     );
@@ -493,7 +543,11 @@ class AholoCreate {
   _updateRoleHint() {
     const id = this.views[this.tab].role;
     const role = ROLES.find((item) => item.id === id) || DEFAULT_ROLE;
-    this.roleHint.textContent = `放入山谷后：${role.hint}`;
+    for (const [roleId, input] of this.roleInputs) {
+      input.checked = roleId === role.id;
+    }
+    this.roleDescription.textContent = role.hint;
+    this.roleInvitation.textContent = `试一试 · ${role.invitation}`;
   }
 
   setTab(tab) {
@@ -509,12 +563,11 @@ class AholoCreate {
     }
     const generating = tab === "photo" || tab === "text";
     this.options.hidden =
-      this.roleHint.hidden =
+      this.roleField.hidden =
       this.footer.hidden =
         !generating;
     this.modelResult.hidden = !generating;
     if (generating) {
-      this.roleSelect.value = this.views[tab].role;
       this.faceSelect.value = String(this.views[tab].faceCount);
       this._updateRoleHint();
     }
@@ -733,7 +786,7 @@ class AholoCreate {
       this.views[tab];
     const locked = Boolean(busy || jobId);
     this.generateBtn.disabled = locked;
-    this.roleSelect.disabled = locked;
+    this.roleField.disabled = locked;
     this.faceSelect.disabled = locked;
     if (tab === "photo") {
       this.photoInput.disabled = locked;
@@ -763,6 +816,8 @@ class AholoCreate {
       this.resultImage.src = visual;
     }
     this._showMeta(result.meta, result);
+    const role = ROLES.find(({ id }) => id === result.role) || DEFAULT_ROLE;
+    this.resultRole.textContent = `${role.label} · ${role.summary}`;
     this.placeBtn.disabled = !template;
     this.placeBtn.textContent =
       template || status?.status === "error" ? "放入山谷 / Place" : "加载模型…";
@@ -1157,7 +1212,14 @@ class AholoCreate {
     card.type = "button";
     const copy = el("span", "wg-aholo-example-copy");
     const action = el("span", "wg-aholo-card-action", "放入山谷");
-    copy.append(el("b", "", title), el("small", "", subtitle), action);
+    const role = ROLES.find(({ id }) => id === result.role) || DEFAULT_ROLE;
+    copy.append(
+      el("b", "", title),
+      el("small", "", subtitle),
+      el("span", "wg-aholo-card-description", role.hint),
+      action,
+    );
+    card.title = `${role.label}：${role.hint}\n试一试：${role.invitation}`;
     card.append(copy);
     card.addEventListener("click", () =>
       this._placeFromCard(card, action, result),
@@ -1214,12 +1276,9 @@ class AholoCreate {
                 role: entry.role,
               }
             : entry;
-          const role = (
-            ROLES.find(({ id }) => id === model.role) || DEFAULT_ROLE
-          ).label.split(" / ")[0];
-          const title = STATIC_DEMO
-            ? entry.title
-            : `${role} #${entry.taskId || entry.id.slice(0, 8)}`;
+          const role =
+            ROLES.find(({ id }) => id === model.role) || DEFAULT_ROLE;
+          const title = STATIC_DEMO ? entry.title : role.label;
           const subtitle = STATIC_DEMO
             ? `${entry.subtitle} · Aholo #${entry.taskId}`
             : `${entry.mode === "photo" ? "照片生成" : "文字生成"} · ${new Date(entry.createdAt).toLocaleDateString("zh-CN")}`;
@@ -1376,6 +1435,15 @@ class AholoCreate {
 
   _renderEditTools() {
     this.editTools.hidden = !this.placed.length;
+    this.editRole.hidden = !this.selectedEntry;
+    if (this.selectedEntry) {
+      const role =
+        ROLES.find(({ id }) => id === this.selectedEntry.role) || DEFAULT_ROLE;
+      this.editRole.textContent = `${role.label} · ${role.hint}`;
+      if (role.id === "wind") {
+        this.editRole.textContent += " 结束编辑后，它会继续随风转向。";
+      }
+    }
     if (!this.selectedEntry) this.editModes.hidden = true;
     for (const button of this.editModes.children) {
       button.setAttribute(

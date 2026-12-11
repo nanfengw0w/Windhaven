@@ -2739,7 +2739,9 @@ body.video-recording.no-ui > .wg-video-controls:not([hidden]) {
   body.photo-active.video-recording .wg-hud .wg-weather-presets {
     max-height: max(
       68px,
-      calc(100dvh - 202px - var(--sat) - var(--sab) - var(--recording-tools-space))
+      calc(
+        100dvh - 202px - var(--sat) - var(--sab) - var(--recording-tools-space)
+      )
     );
   }
 }
@@ -3024,7 +3026,11 @@ body.video-recording.no-ui > .wg-video-controls:not([hidden]) {
   border: 1px solid rgba(255, 217, 138, 0.3);
   border-radius: 15px;
   background:
-    linear-gradient(135deg, rgba(255, 217, 138, 0.12), rgba(255, 217, 138, 0.02)),
+    linear-gradient(
+      135deg,
+      rgba(255, 217, 138, 0.12),
+      rgba(255, 217, 138, 0.02)
+    ),
     rgba(18, 19, 20, 0.78);
   box-shadow:
     0 10px 30px rgba(0, 0, 0, 0.28),
@@ -3043,7 +3049,11 @@ body.video-recording.no-ui > .wg-video-controls:not([hidden]) {
 .wg-aholo-launch:hover {
   border-color: rgba(255, 217, 138, 0.65);
   background:
-    linear-gradient(135deg, rgba(255, 217, 138, 0.2), rgba(255, 217, 138, 0.04)),
+    linear-gradient(
+      135deg,
+      rgba(255, 217, 138, 0.2),
+      rgba(255, 217, 138, 0.04)
+    ),
     rgba(18, 19, 20, 0.86);
   transform: translateY(-1px);
 }
@@ -3106,8 +3116,12 @@ body:has(.wg-settings:not([hidden])) .wg-aholo-overlay {
   visibility: hidden;
 }
 @keyframes wg-aholo-fade {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 .wg-aholo-panel {
   --wg-workbench-padding: 18px;
@@ -3328,7 +3342,11 @@ body:has(.wg-settings:not([hidden])) .wg-aholo-edit-modes {
   color: var(--ink);
 }
 .wg-aholo-tab.is-active {
-  background: linear-gradient(180deg, rgba(255, 217, 138, 0.2), rgba(255, 217, 138, 0.07));
+  background: linear-gradient(
+    180deg,
+    rgba(255, 217, 138, 0.2),
+    rgba(255, 217, 138, 0.07)
+  );
   color: #ffe7b0;
   box-shadow: inset 0 0 0 1px rgba(255, 217, 138, 0.16);
 }
@@ -3347,7 +3365,11 @@ body:has(.wg-settings:not([hidden])) .wg-aholo-edit-modes {
   border: 1px dashed rgba(255, 217, 138, 0.32);
   border-radius: 16px;
   background:
-    radial-gradient(ellipse at 50% 30%, rgba(255, 217, 138, 0.08), transparent 65%),
+    radial-gradient(
+      ellipse at 50% 30%,
+      rgba(255, 217, 138, 0.08),
+      transparent 65%
+    ),
     rgba(0, 0, 0, 0.16);
   text-align: center;
   cursor: pointer;
@@ -3360,7 +3382,11 @@ body:has(.wg-settings:not([hidden])) .wg-aholo-edit-modes {
 .wg-aholo-drop:focus-within {
   border-color: rgba(255, 217, 138, 0.7);
   background:
-    radial-gradient(ellipse at 50% 30%, rgba(255, 217, 138, 0.14), transparent 65%),
+    radial-gradient(
+      ellipse at 50% 30%,
+      rgba(255, 217, 138, 0.14),
+      transparent 65%
+    ),
     rgba(0, 0, 0, 0.2);
 }
 .wg-aholo-drop.has-photo {
@@ -3512,9 +3538,133 @@ body:has(.wg-settings:not([hidden])) .wg-aholo-edit-modes {
 }
 .wg-aholo-options {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 10px;
   margin-top: 14px;
+}
+.wg-aholo-roles {
+  min-width: 0;
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+}
+.wg-aholo-roles legend {
+  margin-bottom: 9px;
+  padding: 0;
+  color: var(--ink);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.wg-aholo-role-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.wg-aholo-role {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 68px;
+  padding: 10px 9px;
+  border: 1px solid rgba(255, 246, 228, 0.13);
+  border-radius: 11px;
+  background: rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease;
+}
+.wg-aholo-role:hover {
+  border-color: rgba(255, 217, 138, 0.4);
+  background: rgba(255, 217, 138, 0.05);
+}
+.wg-aholo-role:has(:checked) {
+  border-color: rgba(255, 217, 138, 0.65);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 217, 138, 0.17),
+    rgba(255, 217, 138, 0.04)
+  );
+  box-shadow: inset 0 1px rgba(255, 246, 228, 0.08);
+}
+.wg-aholo-role:has(:checked)::after {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  color: #ffe7b0;
+  font-size: 9px;
+  content: "✓";
+}
+.wg-aholo-role:has(:focus-visible) {
+  outline: 2px solid #ffe7b0;
+  outline-offset: 2px;
+}
+.wg-aholo-role-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.wg-aholo-roles:disabled .wg-aholo-role {
+  opacity: 0.6;
+  cursor: default;
+}
+.wg-aholo-role-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffe7b0;
+}
+.wg-aholo-role-heading b {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.wg-aholo-role-icon,
+.wg-aholo-role-icon svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+}
+.wg-aholo-role-summary {
+  color: rgba(244, 239, 230, 0.65);
+  font-size: 9.5px;
+  line-height: 1.4;
+}
+.wg-aholo-role-detail {
+  margin-top: 10px;
+}
+.wg-aholo-role-description,
+.wg-aholo-role-invitation {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.65;
+}
+.wg-aholo-role-description {
+  color: rgba(244, 239, 230, 0.8);
+}
+.wg-aholo-role-invitation {
+  margin-top: 4px;
+  color: rgba(255, 225, 166, 0.8);
+}
+.wg-aholo-weather-note {
+  margin: 9px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 246, 228, 0.09);
+  color: var(--ink-dim);
+  font-size: 9.5px;
+  line-height: 1.55;
+}
+.wg-aholo-edit-role {
+  margin: 0 0 5px;
+  color: rgba(255, 225, 166, 0.85);
+  font-size: 11px;
+  line-height: 1.6;
 }
 .wg-aholo-field {
   display: flex;
@@ -3560,7 +3710,11 @@ body:has(.wg-settings:not([hidden])) .wg-aholo-edit-modes {
 .wg-aholo-status-detail {
   margin-top: 4px;
   color: rgba(244, 239, 230, 0.42);
-  font: 10px/1.4 ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font:
+    10px/1.4 ui-monospace,
+    "SFMono-Regular",
+    Consolas,
+    monospace;
   word-break: break-word;
 }
 .wg-aholo-progress {
@@ -3632,8 +3786,18 @@ body:has(.wg-settings:not([hidden])) .wg-aholo-edit-modes {
 }
 .wg-aholo-result-info {
   color: var(--ink);
-  font: 10.5px/1.45 ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font:
+    10.5px/1.45 ui-monospace,
+    "SFMono-Regular",
+    Consolas,
+    monospace;
   word-break: break-word;
+}
+.wg-aholo-result-role {
+  margin: 2px 0;
+  color: #ffe7b0;
+  font-size: 11px;
+  line-height: 1.5;
 }
 .wg-aholo-result-buttons {
   display: flex;
@@ -3665,11 +3829,19 @@ body:has(.wg-settings:not([hidden])) .wg-aholo-edit-modes {
 }
 .wg-aholo-primary {
   border-color: rgba(255, 217, 138, 0.42);
-  background: linear-gradient(180deg, rgba(255, 217, 138, 0.24), rgba(255, 217, 138, 0.08));
+  background: linear-gradient(
+    180deg,
+    rgba(255, 217, 138, 0.24),
+    rgba(255, 217, 138, 0.08)
+  );
   color: #ffe7b0;
 }
 .wg-aholo-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, rgba(255, 217, 138, 0.34), rgba(255, 217, 138, 0.12));
+  background: linear-gradient(
+    180deg,
+    rgba(255, 217, 138, 0.34),
+    rgba(255, 217, 138, 0.12)
+  );
 }
 .wg-aholo-footer {
   display: flex;
@@ -3735,6 +3907,12 @@ body:has(.wg-settings:not([hidden])) .wg-aholo-edit-modes {
   color: rgba(244, 239, 230, 0.45);
   font-size: 9.5px;
   line-height: 1.35;
+}
+.wg-aholo-card-description {
+  margin-top: 3px;
+  color: rgba(244, 239, 230, 0.75);
+  font-size: 10.5px;
+  line-height: 1.55;
 }
 .wg-aholo-card-action {
   margin-top: 3px;
@@ -3844,7 +4022,13 @@ body:has(.wg-settings:not([hidden])) .wg-aholo-edit-modes {
   .wg-aholo-overlay {
     --wg-workbench-bottom: 86px;
     right: calc(88px + env(safe-area-inset-right, 0px));
-    width: min(300px, calc(100vw - 100px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+    width: min(
+      300px,
+      calc(
+        100vw - 100px - env(safe-area-inset-left, 0px) -
+          env(safe-area-inset-right, 0px)
+      )
+    );
   }
   .wg-aholo-launch {
     right: calc(88px + env(safe-area-inset-right, 0px));
